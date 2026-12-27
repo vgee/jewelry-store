@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import ProductCard from "../ProductCard";
+import ProductCard from "./app/components/ProductCard";
 import "@testing-library/jest-dom";
 
 describe("ProductCard", () => {
