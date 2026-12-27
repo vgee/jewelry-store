@@ -24,7 +24,9 @@ export default function Cart({ items, setItems }: { items: Item[]; setItems: (it
       const res = await fetch("http://localhost:4000/create-checkout-session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items, successUrl: window.location.origin + "/checkout/success", cancelUrl: window.location.origin + "/checkout/cancel" }),
+        body: JSON.stringify({
+          items: items.map((item) => ({ id: item.id, quantity: item.quantity })),
+        }),
       });
       const data = await res.json();
       if (data.url) {
