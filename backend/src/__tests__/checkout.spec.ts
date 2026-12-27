@@ -24,17 +24,22 @@ describe('createCheckoutSession', () => {
     await expect(mod.createCheckoutSession({})).rejects.toThrow()
   })
 
-  it('creates session for items', async () => {
+  it('creates session for catalog items', async () => {
     const mod = await import('../checkout')
-    const res = await mod.createCheckoutSession({ items: [{ name: 'x', unit_amount: 100, quantity: 1 }] })
+    const res = await mod.createCheckoutSession({ items: [{ id: 'p1', quantity: 1, unit_amount: 1 }] })
     expect(res).toHaveProperty('id')
     expect(res).toHaveProperty('url')
   })
 
-  it('creates session for items with price_id', async () => {
+  it('rejects unknown catalog items', async () => {
     const mod = await import('../checkout')
-    const res = await mod.createCheckoutSession({ items: [{ price_id: 'price_123', quantity: 2 }] })
-    expect(res).toHaveProperty('id')
-    expect(res).toHaveProperty('url')
+    await expect(mod.createCheckoutSession({ items: [{ id: 'unknown', quantity: 1 }] }))
+      .rejects.toThrow('Unknown product')
+  })
+
+  it('rejects invalid quantities', async () => {
+    const mod = await import('../checkout')
+    await expect(mod.createCheckoutSession({ items: [{ id: 'p1', quantity: 0 }] }))
+      .rejects.toThrow('quantity')
   })
 })

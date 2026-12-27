@@ -2,7 +2,7 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import Stripe from "stripe";
-import { createCheckoutSession } from "./checkout";
+import { createCheckoutSession, CheckoutValidationError } from "./checkout";
 
 dotenv.config();
 
@@ -12,7 +12,7 @@ app.use(cors());
 // Webhook endpoint needs the raw body, so register it before express.json()
 const stripeSecret = process.env.STRIPE_SECRET_KEY || "";
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET || "";
-const stripe = new Stripe(stripeSecret, { apiVersion: "2024-11-15" });
+const stripe = new Stripe(stripeSecret, { apiVersion: "2022-11-15" });
 
 app.post(
   "/webhook",
@@ -30,7 +30,7 @@ app.post(
     // Handle the event types you care about
     switch (event.type) {
       case "checkout.session.completed":
-        const session = event.data.object;
+        const session = event.data.object as Stripe.Checkout.Session;
         console.log("Checkout session completed:", session.id);
         // TODO: fulfill order, update DB, send email, etc.
         break;
@@ -52,6 +52,9 @@ app.post("/create-checkout-session", async (req, res) => {
     res.json(session);
   } catch (err: any) {
     console.error(err);
+    if (err instanceof CheckoutValidationError) {
+      return res.status(400).json({ error: err.message });
+    }
     res.status(500).json({ error: err.message });
   }
 });
