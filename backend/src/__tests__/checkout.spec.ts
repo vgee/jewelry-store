@@ -2,15 +2,13 @@ import { vi, describe, it, expect, beforeEach } from 'vitest'
 
 vi.mock('stripe', () => {
   return {
-    default: vi.fn().mockImplementation(() => {
-      return {
-        checkout: {
-          sessions: {
-            create: vi.fn().mockResolvedValue({ id: 'sess_123', url: 'https://checkout.test' })
-          }
+    default: class {
+      checkout = {
+        sessions: {
+          create: vi.fn().mockResolvedValue({ id: 'sess_123', url: 'https://checkout.test' })
         }
       }
-    })
+    }
   }
 })
 
